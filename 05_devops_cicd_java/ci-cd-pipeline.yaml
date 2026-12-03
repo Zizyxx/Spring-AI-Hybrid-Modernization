@@ -1,0 +1,45 @@
+# Hybrid Cloud CI/CD Pipeline (GitLab CI / OpenShift GitOps compatible)
+# Adapted from Koppanati (2025) Sec 4.5 & 4.7.5
+stages:
+  - build_and_test
+  - containerize
+  - deploy_hybrid
+
+variables:
+  ONPREM_REGISTRY: "onprem-registry.uinjkt.local/adse"
+  CLOUD_REGISTRY: "registry.aws.example.com/adse"
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+build_services:
+  stage: build_and_test
+  image: maven:3.9.9-eclipse-temurin-17-alpine
+  script:
+    - mvn clean test package -B
+  artifacts:
+    paths:
+      - target/*.jar
+    expire_in: 1 hour
+
+build_and_push_images:
+  stage: containerize
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  script:
+    - docker build -t $ONPREM_REGISTRY/order-bpmn-service:$CI_COMMIT_SHORT_SHA .
+    - docker push $ONPREM_REGISTRY/order-bpmn-service:$CI_COMMIT_SHORT_SHA
+    - docker build -t $ONPREM_REGISTRY/catalog-inventory-service:$CI_COMMIT_SHORT_SHA .
+    - docker push $ONPREM_REGISTRY/catalog-inventory-service:$CI_COMMIT_SHORT_SHA
+    - docker build -t $CLOUD_REGISTRY/ai-assistant-service:$CI_COMMIT_SHORT_SHA .
+    - docker push $CLOUD_REGISTRY/ai-assistant-service:$CI_COMMIT_SHORT_SHA
+
+deploy_onprem_and_cloud:
+  stage: deploy_hybrid
+  image: bitnami/kubectl:1.30
+  script:
+    - kubectl apply -f 03_hybrid_deployment/kubernetes-hybrid-deployment.yaml
+    - kubectl -n uas-order-hybrid rollout status deployment/order-bpmn-service --timeout=120s
+    - kubectl -n uas-order-hybrid rollout status deployment/catalog-inventory-service --timeout=120s
+    - kubectl -n uas-order-hybrid rollout status deployment/ai-assistant-service --timeout=120s
+  only:
+    - main

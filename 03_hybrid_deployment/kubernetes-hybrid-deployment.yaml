@@ -1,0 +1,219 @@
+# ==============================================================================
+# Hybrid Cloud Kubernetes / OpenShift Deployment Manifest
+# Adapted from Koppanati (2025) Sec 4.3 & 4.7 for camunda-spring-boot-demo
+# Placement Policy:
+#   - On-Premises (cloud/hybrid: "onprem"): Order+BPMN Service, Catalog Service, MySQL
+#   - Public Cloud / ROSA (cloud/hybrid: "public-cloud"): Stateless Spring AI Assistant
+# ==============================================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: uas-order-hybrid
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: hybrid-app-secrets
+  namespace: uas-order-hybrid
+type: Opaque
+stringData:
+  MYSQL_ROOT_PASSWORD: "REPLACE_WITH_SECURE_MYSQL_PASSWORD"
+  GROQ_API_KEY: "REPLACE_WITH_GROQ_API_KEY"
+---
+# 1. ON-PREMISES: MySQL Database (db_order_ai)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-db-order-ai
+  namespace: uas-order-hybrid
+  labels:
+    app: mysql-db-order-ai
+    tier: database
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql-db-order-ai
+  template:
+    metadata:
+      labels:
+        app: mysql-db-order-ai
+    spec:
+      nodeSelector:
+        cloud/hybrid: "onprem"
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_DATABASE
+              value: "db_order_ai"
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hybrid-app-secrets
+                  key: MYSQL_ROOT_PASSWORD
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-db-order-ai
+  namespace: uas-order-hybrid
+spec:
+  selector:
+    app: mysql-db-order-ai
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+# 2. ON-PREMISES: MS-1 Order & Camunda BPMN Service (Process_1xa8bbf)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-bpmn-service
+  namespace: uas-order-hybrid
+  labels:
+    app: order-bpmn-service
+    placement: onprem
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: order-bpmn-service
+  template:
+    metadata:
+      labels:
+        app: order-bpmn-service
+    spec:
+      nodeSelector:
+        cloud/hybrid: "onprem"
+      containers:
+        - name: order-bpmn-service
+          image: onprem-registry.uinjkt.local/adse/order-bpmn-service:1.0.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://mysql-db-order-ai:3306/db_order_ai"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "root"
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hybrid-app-secrets
+                  key: MYSQL_ROOT_PASSWORD
+            - name: CATALOG_SERVICE_URL
+              value: "http://catalog-inventory-service:8081"
+            - name: AI_ASSISTANT_SERVICE_URL
+              value: "https://ai-assistant.cloud.example.com"
+          resources:
+            requests:
+              cpu: "300m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+---
+# 3. ON-PREMISES: MS-3 Catalog & Inventory Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-inventory-service
+  namespace: uas-order-hybrid
+  labels:
+    app: catalog-inventory-service
+    placement: onprem
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: catalog-inventory-service
+  template:
+    metadata:
+      labels:
+        app: catalog-inventory-service
+    spec:
+      nodeSelector:
+        cloud/hybrid: "onprem"
+      containers:
+        - name: catalog-inventory-service
+          image: onprem-registry.uinjkt.local/adse/catalog-inventory-service:1.0.0
+          ports:
+            - containerPort: 8081
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://mysql-db-order-ai:3306/db_order_ai"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "root"
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hybrid-app-secrets
+                  key: MYSQL_ROOT_PASSWORD
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "384Mi"
+            limits:
+              cpu: "750m"
+              memory: "768Mi"
+---
+# 4. PUBLIC CLOUD (ROSA/AWS): MS-2 Stateless Spring AI Assistant (Groq LLM)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-assistant-service
+  namespace: uas-order-hybrid
+  labels:
+    app: ai-assistant-service
+    placement: public-cloud
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ai-assistant-service
+  template:
+    metadata:
+      labels:
+        app: ai-assistant-service
+    spec:
+      nodeSelector:
+        cloud/hybrid: "public-cloud"
+      containers:
+        - name: ai-assistant-service
+          image: registry.aws.example.com/adse/ai-assistant-service:1.0.0
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SPRING_AI_OPENAI_BASE_URL
+              value: "https://api.groq.com/openai"
+            - name: SPRING_AI_OPENAI_CHAT_OPTIONS_MODEL
+              value: "openai/gpt-oss-20b"
+            - name: SPRING_AI_OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hybrid-app-secrets
+                  key: GROQ_API_KEY
+            - name: CATALOG_API_GATEWAY_URL
+              value: "https://gateway-onprem.uinjkt.local/api/produk"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "384Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"

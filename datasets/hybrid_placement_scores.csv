@@ -1,0 +1,5 @@
+Service_Component,OnPrem_Weighted_Score,Cloud_Weighted_Score,Recommended_Placement,Decision_Margin,OnPrem_Latency,Cloud_Latency,OnPrem_Compliance,Cloud_Compliance,OnPrem_Elasticity,Cloud_Elasticity
+MS-1: Order & BPMN,85.3,73.2,On-Premises,12.1,92,68,96,62,48,92
+MS-3: Catalog & Inventory,81.6,77.8,On-Premises,3.8,90,74,92,68,50,90
+DB: MySQL (db_order_ai),90.3,65.2,On-Premises,25.1,95,62,98,55,40,88
+MS-2: AI Assistant (Groq),61.9,89.0,Public Cloud,27.1,64,88,88,74,45,96

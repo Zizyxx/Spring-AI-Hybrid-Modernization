@@ -1,0 +1,15 @@
+{
+  "rule_mean_p95_ms": 156.23,
+  "rl_mean_p95_ms": 133.65,
+  "latency_reduction_pct": 14.45,
+  "rule_peak_p95_ms": 300.74,
+  "rl_peak_p95_ms": 269.42,
+  "rule_sla_violations_min": 10,
+  "rl_sla_violations_min": 1,
+  "rule_mean_cpu_pct": 55.83,
+  "rl_mean_cpu_pct": 46.2,
+  "rule_avg_replicas": 4.05,
+  "rl_avg_replicas": 4.82,
+  "rule_total_reward": -6833.09,
+  "rl_total_reward": -5193.48
+}

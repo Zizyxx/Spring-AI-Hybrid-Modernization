@@ -1,0 +1,37 @@
+{
+  "total_nodes": 19,
+  "total_edges": 28,
+  "intra_cluster_edges": 23,
+  "inter_cluster_edges": 5,
+  "intra_cluster_weight_pct": 93.75,
+  "inter_cluster_coupling_pct": 6.25,
+  "modularity_Q": 0.562,
+  "silhouette_score": 0.8764,
+  "clusters": {
+    "MS-1: Order & BPMN Service": [
+      "OrderController",
+      "OrderService",
+      "CustomerOrder",
+      "CustomerOrderRepository",
+      "Customer",
+      "CustomerRepository",
+      "OrderRequest",
+      "OrderResponse",
+      "order-process.bpmn"
+    ],
+    "MS-2: AI Assistant & Notification Service": [
+      "AiController",
+      "OrderAiService",
+      "RiwayatChat",
+      "ChatHistoryRepository",
+      "ChatRequest",
+      "ChatResponse"
+    ],
+    "MS-3: Catalog & Inventory Service": [
+      "Produk",
+      "ProdukRepository",
+      "ProdukRequest",
+      "ProdukResponse"
+    ]
+  }
+}

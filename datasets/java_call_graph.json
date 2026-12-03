@@ -1,0 +1,250 @@
+{
+  "nodes": [
+    {
+      "id": "OrderController",
+      "layer": "Controller"
+    },
+    {
+      "id": "OrderService",
+      "layer": "Service"
+    },
+    {
+      "id": "CustomerOrder",
+      "layer": "Entity"
+    },
+    {
+      "id": "CustomerOrderRepository",
+      "layer": "Repository"
+    },
+    {
+      "id": "Customer",
+      "layer": "Entity"
+    },
+    {
+      "id": "CustomerRepository",
+      "layer": "Repository"
+    },
+    {
+      "id": "OrderRequest",
+      "layer": "DTO"
+    },
+    {
+      "id": "OrderResponse",
+      "layer": "DTO"
+    },
+    {
+      "id": "order-process.bpmn",
+      "layer": "BPMN"
+    },
+    {
+      "id": "AiController",
+      "layer": "Controller"
+    },
+    {
+      "id": "OrderAiService",
+      "layer": "Service"
+    },
+    {
+      "id": "RiwayatChat",
+      "layer": "Entity"
+    },
+    {
+      "id": "ChatHistoryRepository",
+      "layer": "Repository"
+    },
+    {
+      "id": "ChatRequest",
+      "layer": "DTO"
+    },
+    {
+      "id": "ChatResponse",
+      "layer": "DTO"
+    },
+    {
+      "id": "Produk",
+      "layer": "Entity"
+    },
+    {
+      "id": "ProdukRepository",
+      "layer": "Repository"
+    },
+    {
+      "id": "ProdukRequest",
+      "layer": "DTO"
+    },
+    {
+      "id": "ProdukResponse",
+      "layer": "DTO"
+    }
+  ],
+  "edges": [
+    {
+      "source": "OrderController",
+      "target": "OrderService",
+      "weight": 5,
+      "relation": "calls"
+    },
+    {
+      "source": "OrderController",
+      "target": "OrderRequest",
+      "weight": 3,
+      "relation": "uses_dto"
+    },
+    {
+      "source": "OrderController",
+      "target": "OrderResponse",
+      "weight": 3,
+      "relation": "uses_dto"
+    },
+    {
+      "source": "OrderService",
+      "target": "CustomerOrderRepository",
+      "weight": 5,
+      "relation": "persists"
+    },
+    {
+      "source": "OrderService",
+      "target": "CustomerRepository",
+      "weight": 4,
+      "relation": "persists"
+    },
+    {
+      "source": "OrderService",
+      "target": "order-process.bpmn",
+      "weight": 5,
+      "relation": "orchestrates"
+    },
+    {
+      "source": "OrderService",
+      "target": "OrderRequest",
+      "weight": 3,
+      "relation": "uses_dto"
+    },
+    {
+      "source": "OrderService",
+      "target": "OrderResponse",
+      "weight": 3,
+      "relation": "uses_dto"
+    },
+    {
+      "source": "CustomerOrderRepository",
+      "target": "CustomerOrder",
+      "weight": 5,
+      "relation": "manages"
+    },
+    {
+      "source": "CustomerRepository",
+      "target": "Customer",
+      "weight": 5,
+      "relation": "manages"
+    },
+    {
+      "source": "CustomerOrder",
+      "target": "Customer",
+      "weight": 4,
+      "relation": "many_to_one"
+    },
+    {
+      "source": "AiController",
+      "target": "OrderAiService",
+      "weight": 5,
+      "relation": "calls"
+    },
+    {
+      "source": "AiController",
+      "target": "ChatRequest",
+      "weight": 3,
+      "relation": "uses_dto"
+    },
+    {
+      "source": "AiController",
+      "target": "ChatResponse",
+      "weight": 3,
+      "relation": "uses_dto"
+    },
+    {
+      "source": "OrderAiService",
+      "target": "ChatHistoryRepository",
+      "weight": 5,
+      "relation": "persists"
+    },
+    {
+      "source": "OrderAiService",
+      "target": "ChatRequest",
+      "weight": 3,
+      "relation": "uses_dto"
+    },
+    {
+      "source": "OrderAiService",
+      "target": "ChatResponse",
+      "weight": 3,
+      "relation": "uses_dto"
+    },
+    {
+      "source": "ChatHistoryRepository",
+      "target": "RiwayatChat",
+      "weight": 5,
+      "relation": "manages"
+    },
+    {
+      "source": "ProdukRepository",
+      "target": "Produk",
+      "weight": 5,
+      "relation": "manages"
+    },
+    {
+      "source": "ProdukRequest",
+      "target": "Produk",
+      "weight": 3,
+      "relation": "maps_to"
+    },
+    {
+      "source": "ProdukResponse",
+      "target": "Produk",
+      "weight": 4,
+      "relation": "maps_from"
+    },
+    {
+      "source": "ProdukRepository",
+      "target": "ProdukResponse",
+      "weight": 3,
+      "relation": "projects"
+    },
+    {
+      "source": "ProdukRepository",
+      "target": "ProdukRequest",
+      "weight": 3,
+      "relation": "validates"
+    },
+    {
+      "source": "OrderService",
+      "target": "OrderAiService",
+      "weight": 1,
+      "relation": "sync_notif_call"
+    },
+    {
+      "source": "OrderService",
+      "target": "ProdukRepository",
+      "weight": 2,
+      "relation": "stock_check_write"
+    },
+    {
+      "source": "OrderService",
+      "target": "ProdukResponse",
+      "weight": 1,
+      "relation": "catalog_read"
+    },
+    {
+      "source": "OrderAiService",
+      "target": "ProdukRepository",
+      "weight": 1,
+      "relation": "context_prompt_read"
+    },
+    {
+      "source": "OrderController",
+      "target": "ProdukResponse",
+      "weight": 1,
+      "relation": "get_all_produk"
+    }
+  ]
+}

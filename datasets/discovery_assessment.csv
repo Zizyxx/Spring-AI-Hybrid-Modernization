@@ -1,0 +1,22 @@
+Component,Layer,Stateful,External_Dependency,Fan_In,Fan_Out,Non_Portable_Issues,Est_LOC,Readiness_Score,Risk_Level,Recommended_Action
+CamundaDemoApplication,Bootstrap,False,Spring Boot,0,1,0,22,97.5,Low,Containerize As-Is
+OrderController,Controller,False,HTTP REST,0,3,0,68,92.5,Low,Containerize As-Is
+AiController,Controller,False,HTTP REST,0,2,0,46,95.0,Low,Containerize As-Is
+OrderService,Service,True,Camunda 7 + MySQL + AI,2,7,2,165,45.5,High,Refactor & Decompose Service
+OrderAiService,Service,False,Groq LLM API (HTTPS),2,4,1,118,75.0,Moderate,Externalize Config & Decouple
+Customer,Entity,True,MySQL (customers),2,0,0,42,83.0,Low,Containerize As-Is
+CustomerOrder,Entity,True,MySQL (customer_order),3,1,0,64,78.0,Moderate,Externalize Config & Decouple
+Produk,Entity,True,MySQL (produk),3,0,0,52,80.5,Low,Containerize As-Is
+RiwayatChat,Entity,True,MySQL (riwayat_chat),2,0,0,45,83.0,Low,Containerize As-Is
+CustomerRepository,Repository,True,Hibernate JPA,1,1,0,14,83.0,Low,Containerize As-Is
+CustomerOrderRepository,Repository,True,Hibernate JPA,1,1,0,18,83.0,Low,Containerize As-Is
+ProdukRepository,Repository,True,Hibernate JPA,2,1,0,16,80.5,Low,Containerize As-Is
+ChatHistoryRepository,Repository,True,Hibernate JPA,1,1,0,15,83.0,Low,Containerize As-Is
+OrderRequest,DTO,False,None,2,0,0,24,95.0,Low,Containerize As-Is
+OrderResponse,DTO,False,None,2,0,0,32,95.0,Low,Containerize As-Is
+ProdukRequest,DTO,False,None,1,0,0,22,97.5,Low,Containerize As-Is
+ProdukResponse,DTO,False,None,2,0,0,28,95.0,Low,Containerize As-Is
+ChatRequest,DTO,False,None,1,0,0,18,97.5,Low,Containerize As-Is
+ChatResponse,DTO,False,None,2,0,0,24,95.0,Low,Containerize As-Is
+order-process.bpmn,BPMN Workflow,True,Camunda 7.20.0,1,1,1,85,73.0,Moderate,Externalize Config & Decouple
+pom.xml (H2 Legacy),Build Config,False,H2 + MySQL + Camunda,0,6,2,95,65.0,Moderate,Externalize Config & Decouple

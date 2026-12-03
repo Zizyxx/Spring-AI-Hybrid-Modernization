@@ -1,0 +1,20 @@
+Class_Artifact,Layer,Cluster_ID,Target_Microservice,Degree,Weighted_Degree
+OrderController,Controller,0,MS-1: Order & BPMN Service,4,12
+OrderService,Service,0,MS-1: Order & BPMN Service,9,29
+CustomerOrder,Entity,0,MS-1: Order & BPMN Service,2,9
+CustomerOrderRepository,Repository,0,MS-1: Order & BPMN Service,2,10
+Customer,Entity,0,MS-1: Order & BPMN Service,2,9
+CustomerRepository,Repository,0,MS-1: Order & BPMN Service,2,9
+OrderRequest,DTO,0,MS-1: Order & BPMN Service,2,6
+OrderResponse,DTO,0,MS-1: Order & BPMN Service,2,6
+order-process.bpmn,BPMN,0,MS-1: Order & BPMN Service,1,5
+AiController,Controller,1,MS-2: AI Assistant & Notification Service,3,11
+OrderAiService,Service,1,MS-2: AI Assistant & Notification Service,6,18
+RiwayatChat,Entity,1,MS-2: AI Assistant & Notification Service,1,5
+ChatHistoryRepository,Repository,1,MS-2: AI Assistant & Notification Service,2,10
+ChatRequest,DTO,1,MS-2: AI Assistant & Notification Service,2,6
+ChatResponse,DTO,1,MS-2: AI Assistant & Notification Service,2,6
+Produk,Entity,2,MS-3: Catalog & Inventory Service,3,12
+ProdukRepository,Repository,2,MS-3: Catalog & Inventory Service,5,14
+ProdukRequest,DTO,2,MS-3: Catalog & Inventory Service,2,6
+ProdukResponse,DTO,2,MS-3: Catalog & Inventory Service,4,9

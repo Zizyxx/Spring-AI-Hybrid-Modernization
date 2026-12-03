@@ -1,0 +1,18 @@
+{
+  "total_requests": 1000,
+  "true_anomalies": 75,
+  "detected_anomalies": 80,
+  "TP": 75,
+  "FP": 5,
+  "FN": 0,
+  "TN": 920,
+  "precision": 0.9375,
+  "recall": 1.0,
+  "f1_score": 0.9677,
+  "roc_auc": 1.0,
+  "by_endpoint_anomalies_detected": {
+    "/api/orders": 32,
+    "/api/orders/{id}/validasi": 25,
+    "/api/ai/chat": 23
+  }
+}

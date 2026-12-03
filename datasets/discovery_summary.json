@@ -1,0 +1,21 @@
+{
+  "total_components_analyzed": 21,
+  "total_estimated_loc": 1013,
+  "mean_readiness_score": 84.4,
+  "high_risk_components": [
+    "OrderService"
+  ],
+  "moderate_risk_components": [
+    "OrderAiService",
+    "CustomerOrder",
+    "order-process.bpmn",
+    "pom.xml (H2 Legacy)"
+  ],
+  "low_risk_count": 16,
+  "key_findings": [
+    "OrderService has highest fan-out (7) coupling Camunda 7 BPMN, Hibernate/MySQL, ProdukRepository, and OrderAiService synchronously.",
+    "OrderAiService directly reads ProdukRepository (shared-DB anti-pattern) while calling external Groq LLM API (openai/gpt-oss-20b).",
+    "Legacy H2 runtime dependency remains in pom.xml alongside MySQL connector, increasing image footprint and config drift.",
+    "Embedded Camunda 7.20.0 engine shares transactional DB (db_order_ai) with domain entities, anchoring Order+BPMN on-premises."
+  ]
+}
